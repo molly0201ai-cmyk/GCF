@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="防疫最前線">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>window.APP_VERSION="2026.12.21-2";
+<script>window.APP_VERSION="2026.12.21-3";
 /* ===== 錯誤持久記錄：早期攔截（主程式前註冊），存 localStorage 供事後查看/複製 ===== */
 (function(){
 var KEY="pandemic-error-log",MAX=20;
@@ -1799,6 +1799,73 @@ background:#4d0808;color:#ffe9a8;border:1.5px solid #d32f2f;line-height:1.5}
 #refZone #btnRef:active{transform:translateY(-9px);
   box-shadow:0 12px 22px rgba(0,0,0,.6),0 0 0 2px #7fe3e0}
 #refZone #btnRef .refNm{font-size:11.5px;white-space:nowrap;padding:3px 1px}
+
+/* ===== 2026.12.21-3：玩家頭像列（右側直列，當前突顯，點按查資訊） =====
+   位置：全景/跟隨/橫屏下方、工作手札上方（太平洋側）；
+   當前放大＋金色光環＋兩行標示（姓名／職業＋當前，與手札膠囊一致），
+   自己加「我」標記，其餘縮小半透明＋姓名。點頭像開資訊框，
+   不跳頁、不接管介面，等待時仍可查資訊思考。 */
+#avatarCol{position:absolute;right:8px;top:52px;z-index:18;display:none;
+  flex-direction:column;align-items:flex-end;gap:7px}
+#avatarCol.show{display:flex}
+#avatarCol .avItem{position:relative;display:flex;align-items:center;gap:7px;
+  background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
+#avatarCol .avLabel{background:rgba(8,20,33,.88);border:1.5px solid #2b4a68;
+  border-radius:11px;padding:5px 11px;color:#eef3f7;font-size:12.5px;font-weight:800;
+  white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 6px 16px rgba(0,0,0,.45);text-align:left;line-height:1.35}
+#avatarCol .avFace{position:relative;flex:none;width:42px;height:42px}
+#avatarCol .avFace img{width:100%;height:100%;border-radius:50%;object-fit:cover;
+  border:2px solid #9db0c0;box-shadow:0 6px 16px rgba(0,0,0,.5);display:block}
+#avatarCol .avItem:not(.cur){opacity:.78}
+#avatarCol .avItem.cur .avFace{width:56px;height:56px}
+#avatarCol .avItem.cur .avFace img{border:3px solid #f0d27a;
+  animation:avPulse 1.6s ease-in-out infinite}
+@keyframes avPulse{0%,100%{box-shadow:0 0 0 3px rgba(240,210,74,.85),0 6px 16px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 0 8px rgba(240,210,74,.25),0 6px 16px rgba(0,0,0,.5)}}
+#avatarCol .avItem.cur .avLabel{border-color:#f0d27a;padding:6px 12px;max-width:150px}
+#avatarCol .avName{display:block;font-size:14px;font-weight:900;color:#f6e7bd;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#avatarCol .avRole{display:flex;align-items:center;gap:6px;font-size:12px;
+  font-weight:800;color:#9fd8da;white-space:nowrap}
+#avatarCol .avCurTag{flex:none;padding:1px 8px;border-radius:999px;background:#7fe3e0;
+  color:#06333a;font-size:10.5px;font-weight:900}
+#avatarCol .avMe{position:absolute;right:-4px;bottom:-4px;z-index:2;padding:1px 7px;
+  border-radius:999px;background:#f0d27a;color:#201503;font-size:11px;font-weight:900;
+  box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#avatarCol .avItem.sel .avFace img{outline:2.5px solid #7fe3e0;outline-offset:2px}
+/* 點頭像資訊框：淺色紙面，位置/手牌形狀色/相鄰城市疾病色 */
+#avatarInfo{position:absolute;right:196px;top:52px;z-index:35;width:302px;display:none;
+  border-radius:14px;overflow:hidden;background:#f7f1de;color:#26313c;
+  border:1.5px solid #c9a227;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+#avatarInfo.open{display:block}
+#avatarInfo .aiHead{display:flex;align-items:center;gap:9px;padding:9px 12px;
+  background:#0d2136;color:#eef3f7}
+#avatarInfo .aiHead .aiName{font-size:16px;font-weight:900;color:#f6e7bd;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+#avatarInfo .aiHead .aiRole{font-size:12.5px;font-weight:800;color:#9fd8da;white-space:nowrap}
+#avatarInfo .aiHead .avCurTag{padding:1px 8px;border-radius:999px;background:#7fe3e0;
+  color:#06333a;font-size:10.5px;font-weight:900}
+#avatarInfo .aiClose{margin-left:auto;flex:none;width:28px;height:28px;border-radius:8px;
+  border:1px solid #2b4a68;background:#16324e;color:#eef3f7;font-size:14px;
+  cursor:pointer;font-family:inherit}
+#avatarInfo .aiBody{padding:10px 14px 12px;font-size:13.5px;line-height:1.55}
+#avatarInfo .aiRow{display:flex;gap:10px;margin-top:7px}
+#avatarInfo .aiRow:first-child{margin-top:0}
+#avatarInfo .aiKey{flex:none;width:56px;font-weight:900;color:#6b5a2e}
+#avatarInfo .aiVal{flex:1;min-width:0}
+#avatarInfo .aiCity{font-size:15px}
+#avatarInfo .aiShapes{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#avatarInfo .aiShape{font-size:21px;line-height:1}
+#avatarInfo .aiEvt{display:inline-block;width:17px;height:17px;border-radius:3px;
+  background:#fff;border:2px solid #8a97a3;box-sizing:border-box;position:relative}
+#avatarInfo .aiEvt .aiStar{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:#a97b00}
+#avatarInfo .aiCnt{font-size:12.5px;color:#5a6a76;font-weight:800}
+#avatarInfo .aiHint{font-size:11px;color:#8a7a52;margin-top:3px}
+#avatarInfo .aiAdj{display:flex;flex-wrap:wrap;gap:6px}
+#avatarInfo .aiAdj .aiChip{padding:3px 10px;border-radius:8px;background:#fffdf4;
+  border:1px solid #d8c896;font-size:13px}
 </style>
 </head>
 <body>
@@ -1952,6 +2019,8 @@ document.addEventListener("touchend",function(e){
     <div id="camBar" role="group" aria-label="地圖操作：單指拖曳平移，雙指捏合縮放，滾輪縮放，輕點城市查看；全景可快速回正">
       <button data-cam="pan" class="on" title="完整地圖入鏡置中">全景</button><button data-cam="follow">跟隨</button><button type="button" class="btnFullscreen" title="全螢幕並鎖定橫屏">⛶ 橫屏</button>
     </div>
+    <div id="avatarCol" role="group" aria-label="玩家頭像列：當前玩家突顯，點按查看玩家資訊"></div>
+    <div id="avatarInfo" role="dialog" aria-label="玩家資訊"></div>
     <aside id="deckOverlay" aria-label="牌堆資訊">
       <div id="deckHead"><b>牌堆資訊</b><button type="button" id="deckClose" aria-label="關閉牌堆資訊">關閉</button></div>
       <div id="deckRow">
@@ -2039,7 +2108,9 @@ document.addEventListener("touchend",function(e){
 <div class="overlay" id="changelogOverlay" style="z-index:600"><div class="sheet" style="max-width:min(860px,100%);display:flex;flex-direction:column;max-height:100%">
   <h2>📋 版本更新紀錄</h2>
   <div id="changelogList">
-    <h3>2026.12.21-2（目前版本）</h3><ul>
+    <h3>2026.12.21-3（目前版本）</h3><ul>
+      <li>新增玩家頭像列（地圖右側直列）：當前玩家放大＋金色光環＋姓名／職業兩行標示，自己有「我」標記；點頭像可看位置、手牌（形狀＋顏色，事件卡為白方塊）與相鄰城市，不跳頁、不接管介面，等待時也能查資訊思考策略。</li></ul>
+    <h3>2026.12.21-2</h3><ul>
       <li>音量補償：播放端主增益＋壓縮器（電腦裝置提高增益），音樂／音效／語音播放放大；麥克風啟用自動增益、回音消除、噪聲抑制並加增益節點放大後送出，避免爆音。</li>
       <li>準備畫面：加入既有團團號欄改為單行高度；單機／開團／加入既有團最下方按鈕列固定同一位置。</li>
       <li>參考卡未選擇／選擇（hover／按下／聚焦）呈現改為與手牌區一致。</li></ul>
@@ -2976,6 +3047,7 @@ function resetTransientUI(){
   if(typeof setSettingsOpen==="function")setSettingsOpen(false);
   var cp=$("chatPanel");if(cp)cp.style.display="none";
   var tip=$("cityTip");if(tip)tip.style.display="none";
+  try{avatarInfoIdx=-1;var ai=$("avatarInfo");if(ai)ai.classList.remove("open");}catch(e){}
   try{closeActionMenu();}catch(e){} try{rookieShownKey="";}catch(e){}
   var mc=$("map2dConfirm");if(mc){mc.className="";mc.style.display="";mc.innerHTML="";}
   var toastEl=$("toast");if(toastEl)toastEl.classList.remove("show");
@@ -3216,6 +3288,78 @@ var nbSelPlayer=null,nbSelCard=0; /* 操作模式選取的玩家；null=檢視�
 function nbSelIdx(){
   if(nbSelPlayer!==null&&G.players[nbSelPlayer])return nbSelPlayer;
   return nbViewerIdx();}
+/* ===== 玩家頭像列（2026.12.21-3） =====
+   右側直列；當前放大金環＋兩行標示，自己「我」標記；
+   點頭像資訊框（位置/手牌形狀色/相鄰城市疾病色），不跳頁。 */
+var avatarInfoIdx=-1;
+/* 逐角色手動裁臉（object-position）：各角色圖構圖不同，不自動置中 */
+var AVATAR_POS={medic:"42% 16%",scientist:"50% 22%",researcher:"47% 24%",
+  operations:"58% 24%",dispatcher:"62% 22%",quarantine:"50% 26%",planner:"78% 24%"};
+function avatarMeIdx(){return isNet()?NET.myIndex:G.viewPlayer;}
+function renderAvatarCol(){
+  var col=$("avatarCol");if(!col)return;
+  if(!G.players.length||G.phase==="setup"){
+    col.classList.remove("show");col.innerHTML="";
+    avatarInfoIdx=-1;var ai0=$("avatarInfo");if(ai0)ai0.classList.remove("open");
+    return;}
+  col.classList.add("show");col.innerHTML="";
+  G.players.forEach(function(p,i){
+    var cur=i===G.current,me=i===avatarMeIdx();
+    var b=document.createElement("button");b.type="button";
+    b.className="avItem"+(cur?" cur":"")+(i===avatarInfoIdx?" sel":"");
+    b.setAttribute("aria-label","玩家資訊："+(p.name?p.name:"玩家 "+(i+1))+"，"+p.role.zh+
+      (cur?"，當前玩家":"")+(me?"，自己":"")+"，在"+CITIES[p.city].zh);
+    var label=cur?
+      '<span class="avLabel"><span class="avName">'+esc(p.name?p.name:"玩家 "+(i+1))+
+      '</span><span class="avRole">'+p.role.zh+'<span class="avCurTag">當前</span></span></span>':
+      '<span class="avLabel">'+esc(p.name?p.name:"玩家 "+(i+1))+"</span>";
+    b.innerHTML=label+'<span class="avFace"><img src="'+p.role.art+'" alt="'+p.role.zh+
+      '" style="object-position:'+(AVATAR_POS[p.role.id]||"50% 22%")+'">'+
+      (me?'<span class="avMe">我</span>':"")+"</span>";
+    b.addEventListener("click",function(){
+      avatarInfoIdx=(avatarInfoIdx===i?-1:i);
+      renderAvatarCol();sfx("card");});
+    col.appendChild(b);});
+  renderAvatarInfo();}
+function renderAvatarInfo(){
+  var box=$("avatarInfo");if(!box)return;
+  var i=avatarInfoIdx,p=G.players[i];
+  if(i<0||!p||G.phase==="setup"){box.classList.remove("open");box.innerHTML="";return;}
+  var city=CITIES[p.city],cur=i===G.current,me=i===avatarMeIdx();
+  var cubes=Object.keys(COLORS).filter(function(c){return G.cubes[p.city][c]>0;})
+    .map(function(c){return '<span style="color:'+COLORS[c].css+'">'+COLORS[c].sym+"</span> "+
+      COLORS[c].zh+"疾病・感染 "+G.cubes[p.city][c];}).join("、");
+  var shapeCss={blue:"#2f8fd6",yellow:"#e0a800",black:"#2b333b",red:"#d63a2c"};
+  var shapes=p.hand.map(function(card){
+    if(card.type==="event")
+      return '<span class="aiEvt" title="事件卡：'+esc(cardName(card))+'"></span>';
+    var cc=CITIES[card.city].color;
+    return '<span class="aiShape" style="color:'+shapeCss[cc]+'" title="'+
+      esc(CITIES[card.city].zh)+'">'+COLORS[cc].sym+"</span>";}).join("");
+  var stored=(G.storedEvent&&p.role.id==="planner")?
+    '<span class="aiEvt" title="已存事件卡：'+esc(cardName(G.storedEvent))+
+    '"><span class="aiStar">★</span></span>':"";
+  if(!shapes&&!stored)shapes='<span class="aiCnt">（無手牌）</span>';
+  var adj=city.links.map(function(l){
+    return '<span class="aiChip">'+cityHTML(l)+"</span>";}).join("");
+  box.innerHTML='<div class="aiHead"><span class="aiName">'+
+    esc(p.name?p.name:"玩家 "+(i+1))+'</span><span class="aiRole">'+p.role.zh+"</span>"+
+    (cur?'<span class="avCurTag">當前</span>':"")+(me?'<span class="avCurTag">我</span>':"")+
+    '<button type="button" class="aiClose" aria-label="關閉玩家資訊">✕</button></div>'+
+    '<div class="aiBody">'+
+    '<div class="aiRow"><span class="aiKey">位置</span><span class="aiVal">'+
+    '<span class="aiCity">'+cityHTML(p.city)+"</span>　"+(cubes||"無感染")+
+    (G.stations.indexOf(p.city)>=0?"　🏥 研究站":"")+"</span></div>"+
+    '<div class="aiRow"><span class="aiKey">手牌</span><span class="aiVal">'+
+    '<span class="aiShapes">'+shapes+stored+
+    '<span class="aiCnt">'+p.hand.length+" 張"+(stored?"＋已存事件卡":"")+"</span></span>"+
+    '<div class="aiHint">白方塊＝事件卡</div></span></div>'+
+    '<div class="aiRow"><span class="aiKey">相鄰城市</span><span class="aiVal">'+
+    '<span class="aiAdj">'+adj+"</span></span></div></div>";
+  box.classList.add("open");
+  var closeBtn=box.querySelector(".aiClose");
+  if(closeBtn)closeBtn.addEventListener("click",function(){
+    avatarInfoIdx=-1;renderAvatarCol();});}
 function renderPlayers(){
   var box=$("playerTabs");
   if(box){
@@ -3255,6 +3399,7 @@ function renderPlayers(){
         cityHTML(cp.city)+'</span><button type="button" id="btnActionMenu" class="cbActBtn" aria-haspopup="true" aria-expanded="'+
         ($("actionMenu")&&$("actionMenu").classList.contains("open")?"true":"false")+'">行動選單</button></span>';
     }else badge.style.display="none";}
+  renderAvatarCol();
   /* 當前玩家換人：單機手札自動切當前玩家（選取重置） */
   if(G.current!==lastCurPlayer){
     if(lastCurPlayer!==-1&&!isNet()){nbSelPlayer=null;nbSelCard=0;}

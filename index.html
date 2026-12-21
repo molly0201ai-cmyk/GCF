@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="防疫最前線">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>window.APP_VERSION="2026.12.21-9";
+<script>window.APP_VERSION="2026.12.22-1";
 /* ===== 錯誤持久記錄：早期攔截（主程式前註冊），存 localStorage 供事後查看/複製 ===== */
 (function(){
 var KEY="pandemic-error-log",MAX=20;
@@ -1921,6 +1921,18 @@ background:#4d0808;color:#ffe9a8;border:1.5px solid #d32f2f;line-height:1.5}
 #avatarCol .cn-black{color:#c9d4de}#avatarCol .cn-red{color:#ff8a7a}
 /* 3. 參考卡比照手牌區 62×87，底盤 82×106 四周留邊可見 */
 #refZone #btnRef{width:62px;height:87px}
+/* ===== 2026.12.22-1 ===== */
+/* 1. 大廳/離線提示/邀請層高於頂欄(97)，等待大廳不被遊戲資訊區遮蔽 */
+#lobby.open,#netMsg.open,#inviteSheetWrap.open{z-index:110}
+/* 6. 聊天字體比照遊戲內文 14px */
+.chatHead{font-size:14px}
+.chatList{font-size:14px;line-height:1.6}
+.chatList .msg .tm{font-size:12.5px}
+.chatList .msg.sys{font-size:13.5px}
+.chatInputRow input{font-size:14px}
+.chatInputRow button{font-size:14px}
+#chatPreview .cpHead{font-size:13px}
+#chatPreview .cpText{font-size:14px}
 </style>
 </head>
 <body>
@@ -2165,7 +2177,8 @@ document.addEventListener("touchend",function(e){
 <div class="overlay" id="changelogOverlay" style="z-index:600"><div class="sheet" style="max-width:min(860px,100%);display:flex;flex-direction:column;max-height:100%">
   <h2>📋 版本更新紀錄</h2>
   <div id="changelogList">
-    <h3>2026.12.21-9（目前版本）</h3><ul><li>手牌書本檢視「✕ 關閉」改為標題列右側固定定位，不再被副標擠出畫面。</li><li>地圖操作再檢修：手勢改綁舞台層（從新手提醒／頭像標籤等覆蓋元件上拖曳也能平移，點按功能保留），觸控取消或手指移出畫布時自動清理手勢狀態。</li><li>右側頭像旁資訊新增位置，城市名稱依疾病顏色呈現。</li><li>參考卡放大至與手牌區卡片相同尺寸，仍縮在黑色半透明底盤內、四周底盤可見。</li><li>牌堆資訊移除「關閉」按鈕，再按一次頂欄「牌堆」即可關閉。</li></ul>
+    <h3>2026.12.22-1（目前版本）</h3><ul><li>等待大廳不再被上方遊戲資訊區遮蔽。</li><li>連線抽卡動畫改為卡片飛入抽卡玩家右側頭像。</li><li>修正地圖城市標籤繪製順序，治療後疫情數字不再被鄰近城市標籤蓋住。</li><li>連線遊戲中有人離線時，提示離線玩家並結束本團遊戲。</li><li>修正手機關閉麥克風後再開啟可能無聲：靜音改以增益控制並恢復音訊鏈。</li><li>聊天視窗字體調整為與遊戲內文一致。</li></ul>
+    <h3>2026.12.21-9</h3><ul><li>手牌書本檢視「✕ 關閉」改為標題列右側固定定位，不再被副標擠出畫面。</li><li>地圖操作再檢修：手勢改綁舞台層（從新手提醒／頭像標籤等覆蓋元件上拖曳也能平移，點按功能保留），觸控取消或手指移出畫布時自動清理手勢狀態。</li><li>右側頭像旁資訊新增位置，城市名稱依疾病顏色呈現。</li><li>參考卡放大至與手牌區卡片相同尺寸，仍縮在黑色半透明底盤內、四周底盤可見。</li><li>牌堆資訊移除「關閉」按鈕，再按一次頂欄「牌堆」即可關閉。</li></ul>
     <h3>2026.12.21-8</h3><ul>
       <li>上方資訊區整合：最右側新增「☰ 選單」，依序收納說明、紀錄、設定、重開（重開需確認）；左側移除玩家名稱與動作數，保留回合數與感染速率／爆發／解藥等全域狀態。</li>
       <li>聊天圖示移入資訊區右側（圖鑑／牌堆旁），保留未讀徽章；新訊息以預覽泡泡垂下顯示 3 秒（發送者＋內容，多則顯示最新與其餘則數），點泡泡開啟聊天室，移除原地圖聊天按鈕。</li>
@@ -2567,7 +2580,7 @@ var CITYDATA=[
 ["johannesburg", "約翰尼斯堡", "Johannesburg", "yellow", 28.05, -26.2, "南非", 0, 0.3, 0, -0.8],["khartoum", "喀土穆", "Khartoum", "yellow", 32.53, 15.5, "蘇丹", 0.4, 0, 1.6, 0.2],
 ["algiers", "阿爾及爾", "Algiers", "black", 3.06, 36.75, "阿爾及利亞", 0, 0.4, -1.0, 0.5],["istanbul", "伊斯坦堡", "Istanbul", "black", 28.98, 41.01, "土耳其", -0.6, -0.4, -1.2, 0.6],
 ["moscow", "莫斯科", "Moscow", "black", 37.62, 55.76, "俄羅斯", 0.4, -0.3, 1.0, 0.5],["cairo", "開羅", "Cairo", "black", 31.24, 30.06, "埃及", -0.4, 0, -1.6, 0.3],
-["baghdad", "巴格達", "Baghdad", "black", 44.37, 33.31, "伊拉克", 0, -0.4, 0, 0.6],["tehran", "德黑蘭", "Tehran", "black", 51.39, 35.69, "伊朗", 0.4, -0.4, 1.2, 0.6],
+["baghdad", "巴格達", "Baghdad", "black", 44.37, 33.31, "伊拉克", 0, -0.4, -2.0, -0.4],["tehran", "德黑蘭", "Tehran", "black", 51.39, 35.69, "伊朗", 0.4, -0.4, 1.6, -0.6],
 ["riyadh", "利雅德", "Riyadh", "black", 46.68, 24.71, "沙烏地阿拉伯", 0, 0.4, 0, -0.8],["karachi", "卡拉奇", "Karachi", "black", 67.0, 24.86, "巴基斯坦", -0.4, 0.2, -1.4, 0],
 ["mumbai", "孟買", "Mumbai", "black", 72.88, 19.08, "印度 · 馬哈拉施特拉", 0.3, 0, -1.8, -0.4],["delhi", "德里", "Delhi", "black", 77.1, 28.61, "印度 · 首都特區", 0, -0.4, 0, 0.6],
 ["chennai", "清奈", "Chennai", "black", 80.27, 13.08, "印度 · 坦米爾那都", 0, -0.4, 1.4, -0.6],["kolkata", "加爾各答", "Kolkata", "black", 88.36, 22.57, "印度 · 西孟加拉", 0.3, -0.3, 1.0, 0.5],
@@ -3040,8 +3053,8 @@ function banner(t1,t2,ms){if(NET.mode==="host"&&NET.started)netBroadcastFx({fx:"
   $("bannerT1").innerHTML=colorizeCities(esc(t1));$("bannerT2").innerHTML=colorizeCities(esc(t2||""));
   $("banner").style.display="flex";
   return sleep(ms||1300).then(function(){$("banner").style.display="none";});}
-function flyCardFx(art,fromEl){
-  if(NET.mode==="host"&&NET.started)netBroadcastFx({fx:"fly",art:art});
+function flyCardFx(art,fromEl,toIdx){
+  if(NET.mode==="host"&&NET.started)netBroadcastFx({fx:"fly",art:art,idx:toIdx});
   try{var r=fromEl?fromEl.getBoundingClientRect():{left:innerWidth-90,top:120,width:50,height:70};
     var d=document.createElement("div");d.className="flycard";
     d.innerHTML='<img src="'+safeArt(art)+'" alt="">';
@@ -3052,12 +3065,22 @@ function flyCardFx(art,fromEl){
     if(isRotated())d.style.transform="rotate("+(window.__rotDir<0?-90:90)+"deg)";
     document.body.appendChild(d);
     requestAnimationFrame(function(){
-      if(isRotated()){/* 舞台底部在視窗左側 */
-        var p1=clampPos(26,innerHeight/2-45);
+      /* 終點：抽卡玩家右側頭像（連線時其他玩家同步看到飛入該頭像）；
+         找不到頭像才退回畫面下方中央 */
+      var av=toIdx!=null?document.querySelector(
+        '#avatarCol .avItem[data-avidx="'+toIdx+'"] .avFace'):null;
+      var ar=av?av.getBoundingClientRect():null;
+      if(ar&&ar.width){
+        var p1=clampPos(ar.left+ar.width/2-32,ar.top+ar.height/2-45);
         d.style.left=p1[0]+"px";d.style.top=p1[1]+"px";
-        d.style.transform="rotate("+(window.__rotDir<0?-86:86)+"deg) scale(1.15)";}
-      else{var p2=clampPos(innerWidth/2-32,innerHeight-210);
+        d.style.transform=(isRotated()?
+          "rotate("+(window.__rotDir<0?-90:90)+"deg) ":"")+"scale(.55)";}
+      else if(isRotated()){
+        var p2=clampPos(26,innerHeight/2-45);
         d.style.left=p2[0]+"px";d.style.top=p2[1]+"px";
+        d.style.transform="rotate("+(window.__rotDir<0?-86:86)+"deg) scale(1.15)";}
+      else{var p3=clampPos(innerWidth/2-32,innerHeight-210);
+        d.style.left=p3[0]+"px";d.style.top=p3[1]+"px";
         d.style.transform="rotate(-4deg) scale(1.15)";}});
     setTimeout(function(){d.remove();},720);}catch(e){}}
 /* ===== 設置 ===== */
@@ -3388,7 +3411,7 @@ function renderAvatarCol(){
   G.players.forEach(function(p,i){
     var cur=i===G.current,me=i===avatarMeIdx();
     var b=document.createElement("button");b.type="button";
-    b.className="avItem"+(cur?" cur":"")+(i===avatarInfoIdx?" sel":"");
+    b.className="avItem"+(cur?" cur":"")+(i===avatarInfoIdx?" sel":"");b.dataset.avidx=i;
     b.setAttribute("aria-label","玩家資訊："+(p.name?p.name:"玩家 "+(i+1))+"，"+p.role.zh+
       (cur?"，當前玩家":"")+(me?"，自己":"")+"，在"+CITIES[p.city].zh);
     var loc='<span class="avLoc">📍'+cityHTML(p.city)+"</span>";
@@ -3570,10 +3593,13 @@ function renderLog(){
     "<li>尚無紀錄。</li>";}
 var __renderQueued=false;
 function renderAll(){
-  /* 同一幀內多次呼叫合併為一次，避免結算逐顆方塊全量重繪 */
+  /* 同一幀內多次呼叫合併為一次，避免結算逐顆方塊全量重繪；
+     rAF 若被系統暫停（覆蓋層/背景）以逾時備援，呈現不凍結 */
   if(__renderQueued)return;__renderQueued=true;
-  var run=function(){__renderQueued=false;renderAllNow();};
-  if(window.requestAnimationFrame)requestAnimationFrame(run);else setTimeout(run,16);}
+  var done=false;
+  var run=function(){if(done)return;done=true;__renderQueued=false;renderAllNow();};
+  if(window.requestAnimationFrame)requestAnimationFrame(run);
+  setTimeout(run,60);}
 function renderAllNow(){renderStatus();updateNewsFab();renderPlayers();renderHand();renderActions();renderLog();renderNews();refreshActionMenu();
   if(typeof renderNotebook==="function"&&$("notebookPanel")&&$("notebookPanel").classList.contains("open")&&
      !$("notebookBody").querySelector(".advConfirm"))renderNotebook();
@@ -4010,7 +4036,7 @@ async function treatAction(){
     if(!color)return;}
   var wasHot=G.cubes[here][color]>=3;
   var n=(p.role.id==="medic"||G.cures[color]>=1)?G.cubes[here][color]:1;
-  G.cubes[here][color]-=n;G.supply[color]+=n;G.stats.treated+=n;spendAction();
+  G.cubes[here][color]-=n;G.supply[color]+=n;G.stats.treated+=n;spendAction();drawMap2d();
   if(wasHot&&totalCubes(here)===0)castEvent("controlled",
     CITIES[here].zh+"疫情獲得控制",
     "高風險疫區"+CITIES[here].zh+"已清零，爆發威脅解除，居民鬆了一口氣。");
@@ -5085,7 +5111,7 @@ async function endActionPhase(){
     if(!G.playerDeck.length){G.busy=false;
       gameOver(false,"玩家牌堆已抽完，時間耗盡。");return;}
     var card=G.playerDeck.pop();sfx("card");
-    flyCardFx(cardArt(card),$("chipPlayerDeck"));
+    flyCardFx(cardArt(card),$("chipPlayerDeck"),G.current);
     await sleep(380);
     if(card.type==="epidemic"){await resolveEpidemic();}
     else{cur().hand.push(card);
@@ -6366,7 +6392,8 @@ function guestHostGone(welcomed){
     netBusyButton(false);
     $("setupErr").textContent="與主揪的直連失敗（可能是雙方網路 NAT／防火牆阻擋，或主揪已關閉頁面）。請主揪重新產生邀請代碼再交換一次；若反覆失敗，建議一方換個網路（Wi-Fi／行動數據互換）再試。單機模式不受影響。";
     return;}
-  showNetMsg("主揪已離線","主揪已離開或斷線，本團遊戲結束。你可以回到起始頁玩單機，或等主揪重新開團、產生新的邀請代碼再加入。");}
+  var hostName=(NET.lobbyPlayers[0]&&NET.lobbyPlayers[0].name)||"主揪";
+  showNetMsg(hostName+" 已離線",hostName+" 已離開或斷線，本團遊戲結束。你可以回到起始頁玩單機，或等主揪重新開團、產生新的邀請代碼再加入。");}
 function showNetMsg(title,body){
   $("netMsgTitle").textContent=title;$("netMsgBody").textContent=body;
   openOverlay("netMsg");}
@@ -6541,11 +6568,9 @@ function hostGuestGone(conn){
     netSystemChat(name+" 已離開大廳。");
     broadcastLobby();previewScene();renderAll();}
   else{
+    /* 遊戲中有人離線：提示離線人員並結束本團（不再等待重連續玩） */
     NET.lobbyPlayers[slot].connected=false;
-    if(NET.lobbyPlayers[slot].voice)NET.lobbyPlayers[slot].voice.joined=false;
-    netSystemChat(name+" 已斷線（請主揪再產生邀請代碼，用相同暱稱重新加入）。");
-    toast("🔴 "+name+" 已斷線。");
-    broadcastLobby();netBroadcastState(true);renderAll();}}
+    endGamePlayerOffline(name);}}
 function hostHandleMessage(conn,msg){
   if(!msg||!msg.t)return;
   if(msg.t==="hello"){hostHandleHello(conn,msg);return;}
@@ -6640,12 +6665,10 @@ function guestHandleMessage(msg){
   else if(msg.t==="choiceReq"){guestShowRemoteChoice(msg);}
   else if(msg.t==="targetReq"){guestShowRemoteTarget(msg);}
   else if(msg.t==="roomClosed"){
-    NET.leaving=true;
-    leaveVoice(true);
-    destroyNetLinks();
-    NET.mode="solo";NET.started=false;NET.joinState=null;NET.welcomed=false;
-    updateNetChrome();closeOverlay("lobby");
-    showNetMsg("主揪已離線","主揪已結束這一團，遊戲結束。你可以回到起始頁玩單機，或等主揪重新開團後再加入。");}}
+    endGamePlayerOffline(cleanName(msg.name)||
+      (NET.lobbyPlayers[0]&&NET.lobbyPlayers[0].name)||"主揪");}
+  else if(msg.t==="playerOffline"){
+    endGamePlayerOffline(cleanName(msg.name)||"隊友");}}
 /* ===== 狀態同步（host 權威完整狀態） ===== */
 function serializeState(){
   return {players:G.players.map(function(p){return {name:p.name||"",roleId:p.role.id,
@@ -6730,7 +6753,7 @@ function applyFx(m){
     else if(m.fx==="focus")focusCity(m.city);
     else if(m.fx==="banner")banner(m.t1,m.t2,m.ms);
     else if(m.fx==="toast")toast(m.msg);
-    else if(m.fx==="fly")flyCardFx(m.art,$("chipPlayerDeck"));
+    else if(m.fx==="fly")flyCardFx(m.art,$("chipPlayerDeck"),m.idx);
     else if(m.fx==="epi"){$("epiFlash").style.display=m.show?"flex":"none";if(m.show)sfx("epi");}
     else if(m.fx==="infectShow")playInfectionFx(m.cards,null,m.title);
     else if(m.fx==="cast")castShow(m.kind,m.title,m.body);
@@ -6942,12 +6965,26 @@ function netRematch(){
   G=freshState();previewScene();renderAll();
   broadcastLobby();
   netSystemChat("主揪帶全團回大廳，可調整角色後再來一局。");}
+function endGamePlayerOffline(name){
+  if(NET.leaving)return;
+  var wasHost=NET.mode==="host";
+  NET.leaving=true;
+  leaveVoice(true);
+  if(wasHost){
+    netBroadcast({t:"playerOffline",name:name});
+    setTimeout(destroyNetLinks,350);}
+  else destroyNetLinks();
+  NET.mode="solo";NET.started=false;NET.joinState=null;NET.welcomed=false;
+  NET.pendingInvites=[];
+  updateNetChrome();closeOverlay("lobby");
+  showNetMsg(name+" 已離線",
+    name+" 已離線，本團遊戲結束。你可以回到起始頁玩單機，或重新開團再玩一局。");}
 function leaveRoom(intentional){
   if(!isNet())return;
   NET.leaving=true;
   leaveVoice(true);
   if(NET.mode==="host"){
-    netBroadcast({t:"roomClosed"});
+    netBroadcast({t:"roomClosed",name:NET.myName});
     setTimeout(destroyNetLinks,350);}
   else{
     netSendToHost({t:"leave"});
@@ -7246,9 +7283,23 @@ function attachLocalTrack(){
     pc.getTransceivers().forEach(function(tr){
       if(tr.receiver&&tr.receiver.track&&
          tr.receiver.track.kind==="audio"){
-        try{tr.sender.replaceTrack(track);}catch(e){}}});});}
+        try{tr.direction="sendrecv";}catch(e){}
+        try{var pr=tr.sender.replaceTrack(track);
+          if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}});});
+  /* mesh 連線同步換上新 track（離開語音再加入時） */
+  Object.keys(NET.voice.mesh||{}).forEach(function(pid){
+    var entry=NET.voice.mesh[pid];if(!entry||!entry.pc)return;
+    entry.pc.getSenders().forEach(function(sd){
+      if(sd.track&&sd.track.kind==="audio"||!sd.track){
+        try{var pr2=sd.replaceTrack(track);
+          if(pr2&&pr2.catch)pr2.catch(function(){});}catch(e){}}});});}
 async function joinVoice(){
-  if(!isNet()||NET.voice.joined)return;
+  if(!isNet())return;
+  if(NET.voice.joined){
+    var live=NET.voice.stream&&NET.voice.stream.getAudioTracks()
+      .some(function(t){return t.readyState==="live";});
+    if(live)return;
+    leaveVoice(true); /* track 已結束（關過麥克風/系統回收）→ 清理後重新取得 */}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     toast("此裝置／瀏覽器不支援麥克風語音，可繼續用文字聊天與遊戲。");return;}
   var rawStream=null;
@@ -7263,6 +7314,7 @@ async function joinVoice(){
   /* 收音增益：麥克風訊號經增益＋壓縮放大後才送出（電腦麥克風常太小聲） */
   try{
     ensureAudio();
+    if(AC&&AC.state==="suspended")AC.resume();
     var msrc=AC.createMediaStreamSource(rawStream);
     var mgn=AC.createGain();mgn.gain.value=MIC_GAIN;
     var mcomp=AC.createDynamicsCompressor();
@@ -7381,8 +7433,22 @@ function leaveVoice(silent){
 function toggleVoiceMute(){
   if(!NET.voice.joined)return;
   NET.voice.muted=!NET.voice.muted;
-  if(NET.voice.stream)NET.voice.stream.getAudioTracks().forEach(function(t){
-    t.enabled=!NET.voice.muted;});
+  /* 靜音改以增益節點控制，不停用 processed destination track：
+     iOS 上停用該 track 後再啟用可能永久無聲。取消靜音時一併
+     恢復 raw/processed track enabled 與 AudioContext，修復舊狀態。 */
+  try{
+    ensureAudio();
+    if(AC&&AC.state==="suspended")AC.resume();
+    if(NET.voice.micNodes&&NET.voice.micNodes.gain)
+      NET.voice.micNodes.gain.gain.setTargetAtTime(
+        NET.voice.muted?0:MIC_GAIN,AC.currentTime,.03);
+  }catch(e){}
+  [NET.voice.rawStream,NET.voice.stream].forEach(function(st){
+    if(st)st.getAudioTracks().forEach(function(t){
+      if(t.readyState==="live")t.enabled=true;});});
+  if(!NET.voice.micNodes&&NET.voice.stream)
+    NET.voice.stream.getAudioTracks().forEach(function(t){
+      t.enabled=!NET.voice.muted;});
   broadcastVoiceState();
   toast(NET.voice.muted?"麥克風已靜音。":"麥克風已取消靜音。");}
 function toggleVoiceDeaf(){
@@ -7687,6 +7753,7 @@ function startMap2dLoop(){
        繪製出錯也不停擺（否則平移/縮放狀態變了畫面卻凍結，
        看似地圖操作壞了），下一幀繼續。 */
     if(document.querySelector(".overlay.open,#vkbWrap.open")){
+      try{drawMap2d();}catch(e){}
       setTimeout(loop,250);return;}
     try{drawMap2d();}catch(e){}
     requestAnimationFrame(loop);})();}
@@ -7791,55 +7858,6 @@ function drawMap2d(){
       g.beginPath();g.arc(px,py,r+5+Math.sin(now/220)*1.6,0,7);
       g.strokeStyle="rgba(240,210,74,.95)";g.lineWidth=2.4;g.stroke();}
   });
-  /* 標籤（優先序避讓：爆發>玩家>研究站>有方塊>重要城市） */
-  var hereSet={},dangerSet={};
-  G.players.forEach(function(pl){hereSet[pl.city]=1;});
-  CITYLIST.forEach(function(c){
-    dangerSet[c.id]=Object.keys(COLORS).some(function(col){
-      return G.cubes[c.id]&&G.cubes[c.id][col]>=3;});});
-  var items=CITYLIST.map(function(c){
-    var entries=cityCubeEntries(c.id);
-    var station=G.stations&&G.stations.indexOf(c.id)>=0;
-    var pri=dangerSet[c.id]?100:(hereSet[c.id]?92:(station?82:
-      (entries.length?72:(MAJOR_CITIES[c.id]?52:20))));
-    var p=map2dToScreen(c.x+(c.lx||0)*.55,c.y+(c.ly||0)*.55);
-    g.font="900 11.5px 'Noto Sans TC',sans-serif";
-    var nameW=g.measureText(c.zh).width;
-    var bw=nameW+14+entries.length*17+(station?17:0)+(dangerSet[c.id]?15:0);
-    return {c:c,x:p.x,y:p.y-13,pri:pri,w:bw,h:17,entries:entries,
-      station:station,danger:dangerSet[c.id],force:pri>=82};})
-    .sort(function(a,b){return b.pri-a.pri;});
-  var shown=[];
-  items.forEach(function(it){
-    if(it.x<-60||it.x>w+60||it.y<-20||it.y>h+20)return;
-    var overlap=shown.some(function(o){
-      return Math.abs(o.x-it.x)<(o.w+it.w)/2+2&&Math.abs(o.y-it.y)<(o.h+it.h)/2+1;});
-    if(!it.force&&overlap&&s<MAP2D.fitScale*1.9)return;
-    shown.push(it);
-    var x=it.x-it.w/2,y=it.y-it.h/2;
-    g.beginPath();
-    if(g.roundRect)g.roundRect(x,y,it.w,it.h,8);else g.rect(x,y,it.w,it.h);
-    g.fillStyle=it.danger?"rgba(120,18,6,.94)":"rgba(255,251,238,.92)";g.fill();
-    g.lineWidth=it.danger?2:1.2;
-    g.strokeStyle=it.danger?"#ff7a55":COLORS[it.c.color].css;g.stroke();
-    var cx=x+7;g.textBaseline="middle";g.textAlign="left";
-    if(it.danger){g.fillStyle="#ffd23c";g.font="900 11px 'Noto Sans TC',sans-serif";
-      g.fillText("⚠",cx,it.y+.5);cx+=15;}
-    if(it.station){
-      g.fillStyle="#fff";g.fillRect(cx,it.y-6,12,12);
-      g.strokeStyle="#0e6b6e";g.lineWidth=1;g.strokeRect(cx,it.y-6,12,12);
-      g.fillStyle="#d63a2a";g.fillRect(cx+4.5,it.y-4.5,3,9);g.fillRect(cx+1.5,it.y-1.5,9,3);
-      cx+=17;}
-    g.fillStyle=it.danger?"#fff":"#2b2118";
-    g.font="900 11.5px 'Noto Sans TC',sans-serif";
-    g.fillText(it.c.zh,cx,it.y+.5);cx+=g.measureText(it.c.zh).width+4;
-    it.entries.forEach(function(e){
-      g.beginPath();g.arc(cx+7,it.y,7.5,0,7);
-      g.fillStyle=e.col==="black"?"#252d35":COLORS[e.col].css;g.fill();
-      g.lineWidth=1.4;g.strokeStyle=e.col==="black"?"#eef6fb":"#fff";g.stroke();
-      g.fillStyle=e.col==="yellow"?"#3a2a02":"#fff";
-      g.font="900 10.5px 'Noto Sans TC',sans-serif";g.textAlign="center";
-      g.fillText(String(e.n),cx+7,it.y+.5);g.textAlign="left";cx+=17;});});
   /* 玩家小圖示 */
   var byCity={};
   G.players.forEach(function(pl,i){
@@ -7864,6 +7882,65 @@ function drawMap2d(){
       g.fillText(String(i+1),px,py+.5);g.textAlign="left";}
     g.beginPath();g.moveTo(px-4,py+10);g.lineTo(px+4,py+10);g.lineTo(px,py+16);
     g.closePath();g.fillStyle=pl.role.css;g.fill();});
+  /* 標籤（優先序避讓：爆發>玩家>研究站>有方塊>重要城市） */
+  var hereSet={},dangerSet={};
+  G.players.forEach(function(pl){hereSet[pl.city]=1;});
+  CITYLIST.forEach(function(c){
+    dangerSet[c.id]=Object.keys(COLORS).some(function(col){
+      return G.cubes[c.id]&&G.cubes[c.id][col]>=3;});});
+  var items=CITYLIST.map(function(c){
+    var entries=cityCubeEntries(c.id);
+    var station=G.stations&&G.stations.indexOf(c.id)>=0;
+    var pri=dangerSet[c.id]?100:(hereSet[c.id]?92:(station?82:
+      (entries.length?72:(MAJOR_CITIES[c.id]?52:20))));
+    var p=map2dToScreen(c.x+(c.lx||0)*.55,c.y+(c.ly||0)*.55);
+    g.font="900 11.5px 'Noto Sans TC',sans-serif";
+    var nameW=g.measureText(c.zh).width;
+    var bw=nameW+14+entries.length*17+(station?17:0)+(dangerSet[c.id]?15:0);
+    return {c:c,x:p.x,y:p.y-13,pri:pri,w:bw,h:17,entries:entries,
+      station:station,danger:dangerSet[c.id],force:pri>=82};})
+    .sort(function(a,b){return b.pri-a.pri;});
+  var shown=[];
+  items.forEach(function(it){
+    if(it.x<-60||it.x>w+60||it.y<-20||it.y>h+20)return;
+    var overlapAt=function(xx,yy){return shown.some(function(o){
+      return Math.abs(o.x-xx)<(o.w+it.w)/2+2&&Math.abs(o.y-yy)<(o.h+it.h)/2+1;});};
+    if(!it.force&&overlapAt(it.x,it.y)&&s<MAP2D.fitScale*1.9)return;
+    if(it.force&&overlapAt(it.x,it.y)){
+      /* 強制標籤（爆發/玩家/研究站）重疊時上下左右避讓，不被鄰城標籤蓋住 */
+      var offs=[[0,-19],[0,19],[-48,0],[48,0],[-48,-19],[48,-19],
+        [-48,19],[48,19],[0,-38],[0,38],[-72,-19],[72,-19]];
+      for(var di=0;di<offs.length;di++){
+        if(!overlapAt(it.x+offs[di][0],it.y+offs[di][1])){
+          it.x+=offs[di][0];it.y+=offs[di][1];break;}}}
+    shown.push(it);});
+  /* 繪製順序低優先→高優先：爆發/玩家所在/研究站標籤最後畫、不被鄰城標籤蓋住
+     （巴格達治療後數字被德黑蘭/利雅德標籤覆蓋的根因） */
+  shown.slice().reverse().forEach(function(it){
+    var x=it.x-it.w/2,y=it.y-it.h/2;
+    g.beginPath();
+    if(g.roundRect)g.roundRect(x,y,it.w,it.h,8);else g.rect(x,y,it.w,it.h);
+    g.fillStyle=it.danger?"rgba(120,18,6,.94)":"rgba(255,251,238,.92)";g.fill();
+    g.lineWidth=it.danger?2:1.2;
+    g.strokeStyle=it.danger?"#ff7a55":COLORS[it.c.color].css;g.stroke();
+    var cx=x+7;g.textBaseline="middle";g.textAlign="left";
+    if(it.danger){g.fillStyle="#ffd23c";g.font="900 11px 'Noto Sans TC',sans-serif";
+      g.fillText("⚠",cx,it.y+.5);cx+=15;}
+    if(it.station){
+      g.fillStyle="#fff";g.fillRect(cx,it.y-6,12,12);
+      g.strokeStyle="#0e6b6e";g.lineWidth=1;g.strokeRect(cx,it.y-6,12,12);
+      g.fillStyle="#d63a2a";g.fillRect(cx+4.5,it.y-4.5,3,9);g.fillRect(cx+1.5,it.y-1.5,9,3);
+      cx+=17;}
+    g.fillStyle=it.danger?"#fff":"#2b2118";
+    g.font="900 11.5px 'Noto Sans TC',sans-serif";
+    g.fillText(it.c.zh,cx,it.y+.5);cx+=g.measureText(it.c.zh).width+4;
+    it.entries.forEach(function(e){
+      g.beginPath();g.arc(cx+7,it.y,7.5,0,7);
+      g.fillStyle=e.col==="black"?"#252d35":COLORS[e.col].css;g.fill();
+      g.lineWidth=1.4;g.strokeStyle=e.col==="black"?"#eef6fb":"#fff";g.stroke();
+      g.fillStyle=e.col==="yellow"?"#3a2a02":"#fff";
+      g.font="900 10.5px 'Noto Sans TC',sans-serif";g.textAlign="center";
+      g.fillText(String(e.n),cx+7,it.y+.5);g.textAlign="left";cx+=17;});});
   if(MAP2D.selectedCity&&CITIES[MAP2D.selectedCity]){
     var sc=CITIES[MAP2D.selectedCity],sp=map2dToScreen(sc.x,sc.y);
     g.beginPath();g.arc(sp.x,sp.y,16+Math.sin(now/220)*2.5,0,7);

@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="防疫最前線">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>window.APP_VERSION="2026.12.21-7";
+<script>window.APP_VERSION="2026.12.21-8";
 /* ===== 錯誤持久記錄：早期攔截（主程式前註冊），存 localStorage 供事後查看/複製 ===== */
 (function(){
 var KEY="pandemic-error-log",MAX=20;
@@ -1874,6 +1874,29 @@ background:#4d0808;color:#ffe9a8;border:1.5px solid #d32f2f;line-height:1.5}
 #avatarInfo .aiAdj{display:flex;flex-wrap:wrap;gap:6px}
 #avatarInfo .aiAdj .aiChip{padding:3px 10px;border-radius:8px;background:#fffdf4;
   border:1px solid #d8c896;font-size:13px}
+
+/* ===== 資訊區整合（2026.12.21-8）：選單下拉＋聊天圖示入頂欄＋訊息預覽 ===== */
+#topbar{position:relative;z-index:97}
+#menuWrap,#chatWrap{position:relative;flex:none;display:inline-flex}
+#topMenu{position:absolute;right:0;top:calc(100% + 7px);z-index:98;display:none;flex-direction:column;
+  min-width:158px;padding:6px;background:rgba(8,20,33,.98);border:1.5px solid #c9a227;border-radius:12px;
+  box-shadow:0 18px 44px rgba(0,0,0,.68)}
+#topMenu.open{display:flex}
+#topMenu .menuItem{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;
+  background:transparent;border:none;border-radius:8px;color:#eef3f7;font-family:inherit;
+  font-size:14px;font-weight:800;text-align:left;white-space:nowrap;cursor:pointer}
+#topMenu .menuItem:hover,#topMenu .menuItem:focus{background:#16324f}
+#topMenu .menuItem.gold{color:#f0d27a}
+#chatFab{position:relative;left:auto;right:auto;bottom:auto;width:auto;height:auto;min-width:42px;
+  border-radius:8px;background:#16324f;color:#eef3f7;border:1px solid #c9a22788;
+  font-size:15px;box-shadow:none}
+#chatPreview{position:absolute;right:0;top:calc(100% + 8px);z-index:97;display:none;width:272px;max-width:78vw;
+  padding:9px 12px;background:rgba(8,20,33,.97);border:1.5px solid #35c2c6;border-radius:12px;
+  box-shadow:0 16px 40px rgba(0,0,0,.65);color:#eef3f7;font-family:inherit;text-align:left;cursor:pointer}
+#chatPreview.show{display:block}
+#chatPreview .cpHead{display:block;font-size:12px;font-weight:900;color:#7fe3e0;margin-bottom:2px}
+#chatPreview .cpText{display:block;font-size:13.5px;font-weight:700;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1954,12 +1977,15 @@ document.addEventListener("touchend",function(e){
         <span class="plabel">解藥<b id="cureVal">0 / 4</b></span><span class="cureIcons" id="cureIcons"></span></div>
     </div>
     <span class="sp"></span>
-    <button class="tbtn" id="btnHelp"><span class="full">📖 遊戲說明</span><span class="short">📖 說明</span></button>
     <button class="tbtn" id="btnGallery" aria-label="開啟卡片圖鑑" title="卡片圖鑑">🖼 圖鑑</button>
     <button class="tbtn" id="btnDeck" aria-expanded="false" aria-label="牌堆資訊開關">🂠 牌堆</button>
-    <button class="tbtn" id="btnLog">📜 紀錄</button>
-    <button class="tbtn" id="btnSettings" aria-label="設定" aria-expanded="false">⚙️ 設定</button>
-    <button class="tbtn gold" id="btnRestart"><span class="full">↻ 重新開始</span><span class="short">↻ 重開</span></button>
+    <span id="chatWrap"><button type="button" class="tbtn" id="chatFab" aria-label="開啟文字聊天" title="團內聊天" style="display:none">💬<span class="unread" id="chatUnread"></span></button><button type="button" id="chatPreview" aria-label="開啟聊天室查看新訊息"></button></span>
+    <span id="menuWrap"><button type="button" class="tbtn" id="btnMenu" aria-haspopup="true" aria-expanded="false">☰ 選單</button><div id="topMenu" role="menu" aria-label="選單">
+      <button type="button" class="menuItem" id="btnHelp" role="menuitem">📖 說明</button>
+      <button type="button" class="menuItem" id="btnLog" role="menuitem">📜 紀錄</button>
+      <button type="button" class="menuItem" id="btnSettings" role="menuitem" aria-label="設定" aria-expanded="false">⚙️ 設定</button>
+      <button type="button" class="menuItem gold" id="btnRestart" role="menuitem">↻ 重開</button>
+    </div></span>
   </div>
   <div id="settingsPanel" role="dialog" aria-label="設定">
     <b>⚙️ 設定</b>
@@ -2012,7 +2038,6 @@ document.addEventListener("touchend",function(e){
         <div class="castMarquee"><span id="castTickerText"></span></div></div>
       <button type="button" id="castClose" aria-label="關閉新聞插播">✕ 關閉</button>
     </div>
-    <button type="button" id="chatFab" aria-label="開啟文字聊天">💬<span class="unread" id="chatUnread"></span></button>
     <div id="chatPanel" aria-label="文字聊天室">
       <div class="chatHead">💬 團內聊天<button type="button" id="chatClose">收起</button></div>
       <div class="chatHint">📱 目前直拿，系統鍵盤是直式；關閉手機方向鎖定後橫拿，畫面與鍵盤會自動變橫式（中文輸入不受影響）</div>
@@ -2116,7 +2141,11 @@ document.addEventListener("touchend",function(e){
 <div class="overlay" id="changelogOverlay" style="z-index:600"><div class="sheet" style="max-width:min(860px,100%);display:flex;flex-direction:column;max-height:100%">
   <h2>📋 版本更新紀錄</h2>
   <div id="changelogList">
-    <h3>2026.12.21-7（目前版本）</h3><ul>
+    <h3>2026.12.21-8（目前版本）</h3><ul>
+      <li>上方資訊區整合：最右側新增「☰ 選單」，依序收納說明、紀錄、設定、重開（重開需確認）；左側移除玩家名稱與動作數，保留回合數與感染速率／爆發／解藥等全域狀態。</li>
+      <li>聊天圖示移入資訊區右側（圖鑑／牌堆旁），保留未讀徽章；新訊息以預覽泡泡垂下顯示 3 秒（發送者＋內容，多則顯示最新與其餘則數），點泡泡開啟聊天室，移除原地圖聊天按鈕。</li>
+      <li>右側頭像資訊框新增「剩餘行動」。</li></ul>
+    <h3>2026.12.21-7</h3><ul>
       <li>手機音樂消失修正：音樂改繞過壓縮器直達輸出並提高增益（原電平過低，手機幾乎聽不到），音效與語音維持主增益＋壓縮器。</li></ul>
     <h3>2026.12.21-6</h3><ul>
       <li>參考卡底盤修正：圖片定位基準錯誤導致填滿底盤，已修正為未選取時明顯縮小置於黑色半透明底盤內，四周底盤可見。</li></ul>
@@ -3072,7 +3101,9 @@ function resetTransientUI(){
   var nb=$("notebookPanel");if(nb)nb.classList.remove("open");
   if(typeof setDeckOpen==="function")setDeckOpen(false);
   if(typeof setSettingsOpen==="function")setSettingsOpen(false);
-  var cp=$("chatPanel");if(cp)cp.style.display="none";
+  var cp=$("chatPanel");if(cp){cp.classList.remove("open");cp.style.display="";}
+  if(typeof setTopMenuOpen==="function")setTopMenuOpen(false);
+  if(typeof hideChatPreview==="function")hideChatPreview();
   var tip=$("cityTip");if(tip)tip.style.display="none";
   try{avatarInfoIdx=-1;var ai=$("avatarInfo");if(ai)ai.classList.remove("open");}catch(e){}
   try{closeActionMenu();}catch(e){} try{rookieShownKey="";}catch(e){}
@@ -3256,11 +3287,10 @@ function renderProgress(){
   $("cureVal").textContent=cured+" / 4";
 }
 function renderStatus(){
-  var who=G.players.length&&G.phase!=="setup"?
-    esc(G.players[G.current].name||("玩家 "+(G.current+1))):"尚未開始";
+  /* 資訊區左側只留回合數與全域狀態（研究站）；玩家名稱看頭像列/玩家資訊，
+     剩餘行動看玩家資訊與頭像資訊框，不在此重複顯示。 */
   $("status").innerHTML=
-    '<span class="pill">👤 <b>'+who+'</b></span>'+
-    '<span class="pill">回合 <b>'+G.turn+'</b> · 行動 <b>'+(G.phase==="action"?G.actions:"—")+'</b>/4</span>'+
+    '<span class="pill">回合 <b>'+G.turn+'</b></span>'+
     '<span class="pill">🏥 研究站 <b>'+G.stations.length+'</b>/6</span>';
   $("infectCount").textContent=G.infectionDeck.length;
   $("infectDiscardCount").textContent=G.infectionDiscard.length;
@@ -3377,6 +3407,8 @@ function renderAvatarInfo(){
     '<div class="aiRow"><span class="aiKey">位置</span><span class="aiVal">'+
     '<span class="aiCity">'+cityHTML(p.city)+"</span>　"+(cubes||"無感染")+
     (G.stations.indexOf(p.city)>=0?"　🏥 研究站":"")+"</span></div>"+
+    '<div class="aiRow"><span class="aiKey">剩餘行動</span><span class="aiVal">'+
+    (cur?("<b>"+G.actions+"</b> / 4"):"—（非當前玩家）")+"</span></div>"+
     '<div class="aiRow"><span class="aiKey">手牌</span><span class="aiVal">'+
     '<span class="aiShapes">'+shapes+stored+
     '<span class="aiCnt">'+p.hand.length+" 張"+(stored?"＋已存事件卡":"")+"</span></span>"+
@@ -3568,6 +3600,19 @@ $("settingsPanel").addEventListener("click",function(e){e.stopPropagation();});
 document.addEventListener("click",function(e){
   var p=$("settingsPanel");
   if(p&&p.classList.contains("open")&&!p.contains(e.target))setSettingsOpen(false);});
+/* 資訊區「☰ 選單」下拉：說明／紀錄／設定／重開（重開走原確認流程） */
+function setTopMenuOpen(open){
+  var m=$("topMenu");if(!m)return;
+  m.classList.toggle("open",!!open);
+  var b=$("btnMenu");if(b)b.setAttribute("aria-expanded",open?"true":"false");}
+$("btnMenu").addEventListener("click",function(e){
+  e.stopPropagation();
+  setTopMenuOpen(!$("topMenu").classList.contains("open"));sfx("card");});
+["btnHelp","btnLog","btnSettings","btnRestart"].forEach(function(id){
+  $(id).addEventListener("click",function(){setTopMenuOpen(false);});});
+document.addEventListener("click",function(e){
+  var w=$("menuWrap");
+  if(w&&!w.contains(e.target))setTopMenuOpen(false);});
 $("setMusicVol").addEventListener("input",function(){
   SETTINGS.music=Math.max(0,Math.min(10,parseInt(this.value,10)||0));
   bgmRefresh();if(SETTINGS.music>0)bgmStart();});
@@ -5734,7 +5779,7 @@ var HELP=[
 "<li>起始手牌：2 人各 4 張、3 人各 3 張、4 人各 2 張。</li><li>玩家牌堆分成與流行病卡相同數量的疊，每疊洗入 1 張流行病卡後疊起（初級 4、標準 5、英雄 6）。</li></ul>"+
 "<h3>地圖圖例：城市標籤數字</h3><p>疫情程度直接看<b>城市名稱標籤上的數字徽章</b>：徽章底色是疾病顏色——<span class=\"lgNum\" style=\"background:#2f8fd6\">1</span>藍色、<span class=\"lgNum yellow\">1</span>黃色、<span class=\"lgNum black\">1</span>黑色（銀白邊）、<span class=\"lgNum\" style=\"background:#e05545\">1</span>紅色——<b>數字代表該城市該色疾病的單位數</b>（即疾病方塊數）。例如 <span class=\"lgTag\">台北 <span class=\"lgNum\" style=\"background:#e05545\">3</span></span> 表示台北有 3 單位紅色疾病；多色疫情分色並列，如 <span class=\"lgTag\">香港 <span class=\"lgNum\" style=\"background:#e05545\">2</span><span class=\"lgNum\" style=\"background:#2f8fd6\">1</span></span>。沒有數字的城市目前無疫情。</p>"+
 "<p>某色數字達 <b>3</b> 時標籤變<span class=\"lgTag danger\">⚠ 紅底紅框</span>並脈動：再被感染放置同色單位就會<b>爆發</b>蔓延相鄰城市，請優先治療。標籤上的 <span class=\"lgCross\">✚</span> 是<b>研究站</b>。地圖左側直式面板是各色「擴散上限」剩餘（每色 24，歸零即失敗），剩 10／5 以下會警示並新聞插播。</p>"+
-"<h3>畫面配置</h3><p>中央是俯視水彩世界地圖；最上方資訊區的「牌堆」可開啟懸浮於地圖區的牌堆資訊（玩家牌堆／玩家棄牌／感染牌堆／感染棄牌）；最上方資訊區「說明」旁是「圖鑑」；地圖下方左側是玩家資訊卡，中央是手牌，右側依序是參考卡與書本圖示「工作手札」。介面比例固定，所有裝置等比縮放，版面一致。感染速率、爆發次數與解藥狀態以簡潔文字顯示在最上方資訊列、研究站資訊之後；擴散上限在地圖左側直式面板（點按開快報），研究站數量在快報解藥欄目；按「疫情快報」可看報紙版快報（即將爆發／感染嚴重／擴散上限告急／解藥進度）並點城市移動；地圖上直接點城市也可確認移動；流行病、爆發、解藥完成等重大事件，通訊員會在地圖中央新聞插播（可在設定切換自動 2 秒或手動點按關閉）；點「工作手札」開啟工作記錄：最上方是「結束行動」，接著全部行動，再依角色首要工作列出可摺疊的建議清單。最上方「⚙️ 設定」可調整音樂與音效音量（0–10 段，0 為靜音），並切換新聞插播自動（2 秒）或手動點按關閉。地圖操作：<b>單指拖曳平移、雙指捏合縮放</b>；桌機滑鼠拖曳平移、滾輪縮放；輕點城市看詳情與移動（與拖曳以移動距離區分），「全景」完整地圖置中、「跟隨」置中當前玩家城市，都在地圖下方。</p>"],
+"<h3>畫面配置</h3><p>中央是俯視水彩世界地圖；最上方資訊區右側依序是「圖鑑」、「牌堆」（開啟懸浮於地圖區的牌堆資訊）、聊天💬（連線時，新訊息會跳預覽泡泡）與「☰ 選單」（說明／紀錄／設定／重開）；地圖下方左側是玩家資訊卡，中央是手牌，右側依序是參考卡與書本圖示「工作手札」。介面比例固定，所有裝置等比縮放，版面一致。感染速率、爆發次數與解藥狀態以簡潔文字顯示在最上方資訊列、研究站資訊之後；擴散上限在地圖左側直式面板（點按開快報），研究站數量在快報解藥欄目；按「疫情快報」可看報紙版快報（即將爆發／感染嚴重／擴散上限告急／解藥進度）並點城市移動；地圖上直接點城市也可確認移動；流行病、爆發、解藥完成等重大事件，通訊員會在地圖中央新聞插播（可在設定切換自動 2 秒或手動點按關閉）；點「工作手札」開啟工作記錄：最上方是「結束行動」，接著全部行動，再依角色首要工作列出可摺疊的建議清單。最上方「⚙️ 設定」可調整音樂與音效音量（0–10 段，0 為靜音），並切換新聞插播自動（2 秒）或手動點按關閉。地圖操作：<b>單指拖曳平移、雙指捏合縮放</b>；桌機滑鼠拖曳平移、滾輪縮放；輕點城市看詳情與移動（與拖曳以移動距離區分），「全景」完整地圖置中、「跟隨」置中當前玩家城市，都在地圖下方。</p>"],
 ["回合與行動","<h3>每回合三階段</h3><ul><li><b>1 行動階段</b>：執行 4 個行動（可重複同一種）。</li>"+
 "<li><b>2 抽牌階段</b>：抽 2 張玩家卡；抽到流行病卡立即結算。手牌上限 7 張，超過必須棄牌（可先打事件卡）。</li>"+
 "<li><b>3 感染階段</b>：依感染速率（2→2→2→3→3→4→4）翻感染卡，每張在該城市放 1 個對應顏色方塊。</li></ul>"+
@@ -6030,9 +6075,11 @@ function updateNetChrome(){
   var on=isNet();
   renderRoomCode();
   $("chatFab").style.display=on?"block":"none";
+  if(!on&&typeof hideChatPreview==="function")hideChatPreview();
   $("voiceBar").style.display=on?"flex":"none";
   $("btnInviteBar").style.display=(on&&NET.mode==="host")?"":"none";
   $("btnRestart").title=on?"離開團體":"重新開始";
+  $("btnRestart").textContent=on?"↻ 離開團體":"↻ 重開";
   if(on)setNetStatus("🟢 連線 "+
     NET.lobbyPlayers.filter(function(p){return p.connected;}).length+"人");
   else setNetStatus("");
@@ -6889,12 +6936,32 @@ function leaveRoom(intentional){
 /* ===== 文字聊天（host 轉發，預設收起） ===== */
 function chatTime(){var d=new Date();
   return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+var chatPreviewTimer=null;
+function hideChatPreview(){
+  clearTimeout(chatPreviewTimer);
+  var el=$("chatPreview");if(el)el.classList.remove("show");}
+function showChatPreview(msg){
+  var el=$("chatPreview");if(!el)return;
+  if($("chatPanel").classList.contains("open")||
+     $("lobby").classList.contains("open"))return;
+  var more=NET.unread>1?"　還有 "+(NET.unread-1)+" 則":"";
+  el.innerHTML='<span class="cpHead">💬 '+esc(msg.name||"隊友")+more+"</span>"+
+    '<span class="cpText">'+esc(msg.text||"")+"</span>";
+  el.classList.add("show");
+  clearTimeout(chatPreviewTimer);
+  chatPreviewTimer=setTimeout(hideChatPreview,3000);}
+function openChatPanel(){
+  var panel=$("chatPanel");
+  panel.style.display="";panel.classList.add("open");
+  NET.unread=0;hideChatPreview();renderChat();
+  setTimeout(function(){$("chatInput").focus();},60);}
 function appendChat(msg,countUnread){
   NET.chat.push(msg);
   if(NET.chat.length>200)NET.chat.splice(0,NET.chat.length-200);
   var panelOpen=$("chatPanel").classList.contains("open")||
     $("lobby").classList.contains("open");
-  if(countUnread&&!panelOpen&&msg.name!==NET.myName)NET.unread++;
+  if(countUnread&&!panelOpen&&msg.name!==NET.myName){
+    NET.unread++;showChatPreview(msg);}
   renderChat();}
 function renderChat(){
   var html=NET.chat.length?NET.chat.map(function(m){
@@ -7382,12 +7449,12 @@ function initNetUI(){
   $("netMsgOk").addEventListener("click",function(){backToSetup();});
   $("chatFab").addEventListener("click",function(){
     var panel=$("chatPanel");
-    panel.classList.toggle("open");
-    if(!panel.classList.contains("open")&&document.activeElement&&
-       document.activeElement.blur)document.activeElement.blur();
     if(panel.classList.contains("open")){
-      NET.unread=0;renderChat();
-      setTimeout(function(){$("chatInput").focus();},60);}});
+      panel.classList.remove("open");
+      if(document.activeElement&&document.activeElement.blur)
+        document.activeElement.blur();
+    }else openChatPanel();});
+  $("chatPreview").addEventListener("click",function(){openChatPanel();});
   $("chatClose").addEventListener("click",function(){
     $("chatPanel").classList.remove("open");
     if(document.activeElement&&document.activeElement.blur)

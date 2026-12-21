@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="防疫最前線">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>window.APP_VERSION="2026.12.21-4";
+<script>window.APP_VERSION="2026.12.21-5";
 /* ===== 錯誤持久記錄：早期攔截（主程式前註冊），存 localStorage 供事後查看/複製 ===== */
 (function(){
 var KEY="pandemic-error-log",MAX=20;
@@ -1799,6 +1799,9 @@ background:#4d0808;color:#ffe9a8;border:1.5px solid #d32f2f;line-height:1.5}
 #refZone #btnRef:active{transform:translateY(-9px);
   box-shadow:0 12px 22px rgba(0,0,0,.6),0 0 0 2px #7fe3e0}
 #refZone #btnRef .refNm{font-size:11.5px;white-space:nowrap;padding:3px 1px}
+/* 2026.12.21-5：參考卡未選取時縮小置於底盤內，
+   不完全覆蓋黑色半透明底盤，四周留出底盤邊緣 */
+#refZone #btnRef{width:54px;height:76px}
 
 /* ===== 2026.12.21-3：玩家頭像列（右側直列，當前突顯，點按查資訊） =====
    位置：全景/跟隨/橫屏下方、工作手札上方（太平洋側）；
@@ -1806,7 +1809,8 @@ background:#4d0808;color:#ffe9a8;border:1.5px solid #d32f2f;line-height:1.5}
    自己加「我」標記，其餘縮小半透明＋姓名。點頭像開資訊框，
    不跳頁、不接管介面，等待時仍可查資訊思考。 */
 #avatarCol{position:absolute;right:8px;top:52px;z-index:18;display:none;
-  flex-direction:column;align-items:flex-end;gap:7px}
+  flex-direction:column;align-items:flex-end;gap:7px;pointer-events:none}
+#avatarCol .avItem{pointer-events:auto}
 #avatarCol.show{display:flex}
 #avatarCol .avItem{position:relative;display:flex;align-items:center;gap:7px;
   background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
@@ -2108,7 +2112,11 @@ document.addEventListener("touchend",function(e){
 <div class="overlay" id="changelogOverlay" style="z-index:600"><div class="sheet" style="max-width:min(860px,100%);display:flex;flex-direction:column;max-height:100%">
   <h2>📋 版本更新紀錄</h2>
   <div id="changelogList">
-    <h3>2026.12.21-4（目前版本）</h3><ul>
+    <h3>2026.12.21-5（目前版本）</h3><ul>
+      <li>地圖操作修正：地圖內縮後水平平移被邊界鎖死，已放寬平移範圍，頭像列間隙不再攔截地圖觸控。</li>
+      <li>城市位置校對：依底圖海岸重新計算，舊金山、邁阿密、利馬、阿爾及爾、孟買、清奈、上海、胡志明市、雪梨等城市不再落在海面上。</li>
+      <li>參考卡未選取時縮小置於底盤內，不再完全覆蓋黑色半透明底盤。</li></ul>
+    <h3>2026.12.21-4</h3><ul>
       <li>分享知識時，選擇清單中的城市名稱依所屬疾病顏色呈現（連線遠端選擇同步）。</li>
       <li>右側頭像資訊頁面的關閉改為「關閉」按鈕，與其他關閉功能一致。</li>
       <li>地圖左右側增加海面空間：有城市的地圖內縮，左側擴散上限面板與右側頭像列落在海面上，全景城市標籤不被遮蔽。</li></ul>
@@ -2483,30 +2491,30 @@ function projY(lat){return projInterp(PROJ_Y,lat);}
 function proj(lon,lat){return {x:projX(lon),y:projY(lat)};}
 /* [id,中文,英文,顏色,經度,緯度,國家地區,dx,dy間距微調,標籤偏移lx,ly] */
 var CITYDATA=[
-["san-francisco", "舊金山", "San Francisco", "blue", -122.42, 37.77, "美國 · 加州", -0.4, -0.5, -1.6, -0.6],["chicago", "芝加哥", "Chicago", "blue", -87.63, 41.88, "美國 · 伊利諾州", 0, -0.3, 0, 0.4],
+["san-francisco", "舊金山", "San Francisco", "blue", -122.42, 37.77, "美國 · 加州", 0.2, -0.7, -1.6, -0.6],["chicago", "芝加哥", "Chicago", "blue", -87.63, 41.88, "美國 · 伊利諾州", 0, -0.3, 0, 0.4],
 ["atlanta", "亞特蘭大", "Atlanta", "blue", -84.39, 33.75, "美國 · 喬治亞州", -0.3, 0.4, -0.8, 0],["montreal", "蒙特婁", "Montreal", "blue", -73.57, 45.5, "加拿大 · 魁北克", 0.3, -0.75, 0.8, 0.5],
-["new-york", "紐約", "New York", "blue", -74.01, 40.71, "美國 · 紐約州", 1.0, -0.4, 1.9, 0.2],["washington", "華盛頓", "Washington", "blue", -77.04, 38.91, "美國 · 首都特區", -0.5, 0.7, -1.2, -0.9],
+["new-york", "紐約", "New York", "blue", -74.01, 40.71, "美國 · 紐約州", 0.7, -0.7, 1.9, 0.2],["washington", "華盛頓", "Washington", "blue", -77.04, 38.91, "美國 · 首都特區", -0.5, 0.7, -1.2, -0.9],
 ["london", "倫敦", "London", "blue", -0.13, 51.51, "英國 · 英格蘭", -0.9, -0.6, -1.8, 0.5],["madrid", "馬德里", "Madrid", "blue", -3.7, 40.42, "西班牙", -0.4, 0.3, -1.6, -0.4],
 ["paris", "巴黎", "Paris", "blue", 2.35, 48.86, "法國", 0.1, 0.6, -1.4, -1.0],["essen", "埃森", "Essen", "blue", 7.01, 51.45, "德國 · 北萊茵", 0.3, -0.5, 1.2, 0.6],
 ["milan", "米蘭", "Milan", "blue", 9.19, 45.46, "義大利 · 倫巴底", 0.5, 0.4, 1.6, -0.6],["st-petersburg", "聖彼得堡", "St. Petersburg", "blue", 30.34, 59.93, "俄羅斯", 0.2, -0.3, 0, 0.5],
 ["los-angeles", "洛杉磯", "Los Angeles", "yellow", -118.24, 34.05, "美國 · 加州", 0.2, 0.5, -1.2, -0.9],["mexico-city", "墨西哥城", "Mexico City", "yellow", -99.13, 19.43, "墨西哥", -0.3, 0.4, -1.0, -0.6],
-["miami", "邁阿密", "Miami", "yellow", -80.19, 25.76, "美國 · 佛羅里達州", 0.5, 0.3, 1.6, -0.5],["bogota", "波哥大", "Bogota", "yellow", -74.08, 4.71, "哥倫比亞", 0, 0, -0.6, 0.4],
-["lima", "利馬", "Lima", "yellow", -77.04, -12.05, "秘魯", -0.3, 0, -1.6, 0],["santiago", "聖地牙哥", "Santiago", "yellow", -70.67, -33.45, "智利", -0.4, 0.2, -1.8, -0.3],
-["buenos-aires", "布宜諾斯艾利斯", "Buenos Aires", "yellow", -58.44, -34.6, "阿根廷", 0.3, 0.4, 0.8, -1.0],["sao-paulo", "聖保羅", "Sao Paulo", "yellow", -46.63, -23.55, "巴西", 0.4, -0.2, 1.2, 0.4],
-["lagos", "拉哥斯", "Lagos", "yellow", 3.39, 6.45, "奈及利亞", -0.3, 0.4, -1.2, -0.8],["kinshasa", "金夏沙", "Kinshasa", "yellow", 15.31, -4.32, "剛果民主共和國", -0.4, 0.3, -1.4, 0],
+["miami", "邁阿密", "Miami", "yellow", -80.19, 25.76, "美國 · 佛羅里達州", -0.3, -0.9, 1.6, -0.5],["bogota", "波哥大", "Bogota", "yellow", -74.08, 4.71, "哥倫比亞", 0, 0, -0.6, 0.4],
+["lima", "利馬", "Lima", "yellow", -77.04, -12.05, "秘魯", 0.1, -0.5, -1.6, 0],["santiago", "聖地牙哥", "Santiago", "yellow", -70.67, -33.45, "智利", -0.4, 0.2, -1.8, -0.3],
+["buenos-aires", "布宜諾斯艾利斯", "Buenos Aires", "yellow", -58.44, -34.6, "阿根廷", 0, 0.2, 0.8, -1.0],["sao-paulo", "聖保羅", "Sao Paulo", "yellow", -46.63, -23.55, "巴西", 0.4, -0.2, 1.2, 0.4],
+["lagos", "拉哥斯", "Lagos", "yellow", 3.39, 6.45, "奈及利亞", -0.3, -0.1, -1.2, -0.8],["kinshasa", "金夏沙", "Kinshasa", "yellow", 15.31, -4.32, "剛果民主共和國", -0.4, 0.3, -1.4, 0],
 ["johannesburg", "約翰尼斯堡", "Johannesburg", "yellow", 28.05, -26.2, "南非", 0, 0.3, 0, -0.8],["khartoum", "喀土穆", "Khartoum", "yellow", 32.53, 15.5, "蘇丹", 0.4, 0, 1.6, 0.2],
-["algiers", "阿爾及爾", "Algiers", "black", 3.06, 36.75, "阿爾及利亞", -0.2, -0.3, -1.0, 0.5],["istanbul", "伊斯坦堡", "Istanbul", "black", 28.98, 41.01, "土耳其", -0.3, -0.4, -1.2, 0.6],
+["algiers", "阿爾及爾", "Algiers", "black", 3.06, 36.75, "阿爾及利亞", 0, 0.4, -1.0, 0.5],["istanbul", "伊斯坦堡", "Istanbul", "black", 28.98, 41.01, "土耳其", -0.6, -0.4, -1.2, 0.6],
 ["moscow", "莫斯科", "Moscow", "black", 37.62, 55.76, "俄羅斯", 0.4, -0.3, 1.0, 0.5],["cairo", "開羅", "Cairo", "black", 31.24, 30.06, "埃及", -0.4, 0, -1.6, 0.3],
 ["baghdad", "巴格達", "Baghdad", "black", 44.37, 33.31, "伊拉克", 0, -0.4, 0, 0.6],["tehran", "德黑蘭", "Tehran", "black", 51.39, 35.69, "伊朗", 0.4, -0.4, 1.2, 0.6],
 ["riyadh", "利雅德", "Riyadh", "black", 46.68, 24.71, "沙烏地阿拉伯", 0, 0.4, 0, -0.8],["karachi", "卡拉奇", "Karachi", "black", 67.0, 24.86, "巴基斯坦", -0.4, 0.2, -1.4, 0],
-["mumbai", "孟買", "Mumbai", "black", 72.88, 19.08, "印度 · 馬哈拉施特拉", -0.5, 0.3, -1.8, -0.4],["delhi", "德里", "Delhi", "black", 77.1, 28.61, "印度 · 首都特區", 0, -0.4, 0, 0.6],
-["chennai", "清奈", "Chennai", "black", 80.27, 13.08, "印度 · 坦米爾那都", 0.4, 0.3, 1.4, -0.6],["kolkata", "加爾各答", "Kolkata", "black", 88.36, 22.57, "印度 · 西孟加拉", 0.3, -0.3, 1.0, 0.5],
+["mumbai", "孟買", "Mumbai", "black", 72.88, 19.08, "印度 · 馬哈拉施特拉", 0.3, 0, -1.8, -0.4],["delhi", "德里", "Delhi", "black", 77.1, 28.61, "印度 · 首都特區", 0, -0.4, 0, 0.6],
+["chennai", "清奈", "Chennai", "black", 80.27, 13.08, "印度 · 坦米爾那都", 0, -0.4, 1.4, -0.6],["kolkata", "加爾各答", "Kolkata", "black", 88.36, 22.57, "印度 · 西孟加拉", 0.3, -0.3, 1.0, 0.5],
 ["beijing", "北京", "Beijing", "red", 116.4, 39.9, "中國 · 華北", -0.3, -0.4, -1.2, 0.6],["seoul", "首爾", "Seoul", "red", 126.98, 37.57, "南韓", 0, -0.4, 0, 0.7],
-["tokyo", "東京", "Tokyo", "red", 139.69, 35.69, "日本 · 關東", 0.6, -0.5, 1.4, 0.7],["shanghai", "上海", "Shanghai", "red", 121.47, 31.23, "中國 · 長江口", 0.5, -0.3, 1.8, 0.4],
+["tokyo", "東京", "Tokyo", "red", 139.69, 35.69, "日本 · 關東", 0.6, -0.5, 1.4, 0.7],["shanghai", "上海", "Shanghai", "red", 121.47, 31.23, "中國 · 長江口", -0.1, 0.2, 1.8, 0.4],
 ["osaka", "大阪", "Osaka", "red", 135.5, 34.69, "日本 · 關西", -0.8, 0.7, -1.6, -1.0],["taipei", "台北", "Taipei", "red", 121.56, 25.03, "台灣", 0.15, 0.1, 2.1, -0.2],
 ["hong-kong", "香港", "Hong Kong", "red", 114.17, 22.32, "中國 · 華南沿海", -0.25, 0.1, -1.9, -0.8],["bangkok", "曼谷", "Bangkok", "red", 100.5, 13.76, "泰國", -0.5, 0.2, -1.8, 0],
-["ho-chi-minh-city", "胡志明市", "Ho Chi Minh City", "red", 106.66, 10.82, "越南南部", 0.5, 0.4, 1.6, -0.9],["manila", "馬尼拉", "Manila", "red", 120.98, 14.6, "菲律賓 · 呂宋島", 0.4, 0, 1.8, 0.2],
-["jakarta", "雅加達", "Jakarta", "red", 106.85, -6.21, "印尼 · 爪哇島", 0, 0.3, 0, -0.9],["sydney", "雪梨", "Sydney", "red", 151.21, -33.87, "澳洲 · 新南威爾斯", 0.2, 0.2, 0.6, -0.6]];
+["ho-chi-minh-city", "胡志明市", "Ho Chi Minh City", "red", 106.66, 10.82, "越南南部", 0.1, -0.3, 1.6, -0.9],["manila", "馬尼拉", "Manila", "red", 120.98, 14.6, "菲律賓 · 呂宋島", 0.1, -0.1, 1.8, 0.2],
+["jakarta", "雅加達", "Jakarta", "red", 106.85, -6.21, "印尼 · 爪哇島", 0, 0.3, 0, -0.9],["sydney", "雪梨", "Sydney", "red", 151.21, -33.87, "澳洲 · 新南威爾斯", -0.2, -0.2, 0.6, -0.6]];
 var LINKS=[["san-francisco","chicago"],["san-francisco","los-angeles"],["san-francisco","tokyo"],["san-francisco","manila"],
 ["chicago","los-angeles"],["chicago","mexico-city"],["chicago","atlanta"],["chicago","montreal"],
 ["atlanta","washington"],["atlanta","miami"],["montreal","washington"],["montreal","new-york"],
@@ -7522,12 +7530,17 @@ function map2dFit(){
   MAP2D.fitOx=MAP2D.ox;MAP2D.fitOy=MAP2D.oy;}
 function map2dClamp(){
   var vr=mapViewRect(),h=vr.h,s=MAP2D.scale;
-  var minOx=vr.x1-60-MAP2D_EXTS.x1*s,maxOx=vr.x0+60-MAP2D_EXTS.x0*s;
+  /* 2026.12.21-5 檢修：地圖左右內縮（比例尺 5.01→4.18）後，
+     地圖寬度小於可視區，舊邊界（左右各留 60px）使 minOx>maxOx，
+     ox 被釘死在全景位置，水平平移完全無效（地圖操作又壞了）。
+     改左右各留 170px 海面邊界；若範圍仍反轉，以中點±120px
+     保證全景下仍可水平平移。 */
+  var minOx=vr.x1-170-MAP2D_EXTS.x1*s,maxOx=vr.x0+170-MAP2D_EXTS.x0*s;
   var minOy=(h-40)-map2dFY(MAP2D_EXT.y1)*s,maxOy=40-map2dFY(MAP2D_EXT.y0)*s;
-  /* 地圖比可視區小（全景）時直接置中，不被寬鬆邊界中點拉偏 */
-  var st=$("stage"),sw=(st&&st.clientWidth)||956;
-  MAP2D.ox=minOx>maxOx?(MAP2D.fitOx!=null?MAP2D.fitOx:sw/2-50.5*s):Math.max(minOx,Math.min(maxOx,MAP2D.ox));
-  MAP2D.oy=minOy>maxOy?(MAP2D.fitOy!=null?MAP2D.fitOy:Math.max(160,h-116)/2-map2dFY(31.5)*s+2):Math.max(minOy,Math.min(maxOy,MAP2D.oy));}
+  if(minOx>maxOx){var cx=(minOx+maxOx)/2;minOx=cx-120;maxOx=cx+120;}
+  if(minOy>maxOy){var cy=(minOy+maxOy)/2;minOy=cy-60;maxOy=cy+60;}
+  MAP2D.ox=Math.max(minOx,Math.min(maxOx,MAP2D.ox));
+  MAP2D.oy=Math.max(minOy,Math.min(maxOy,MAP2D.oy));}
 function map2dToScreen(x,y){return {x:MAP2D.ox+map2dSX(x)*MAP2D.scale,y:MAP2D.oy+map2dFY(y)*MAP2D.scale};}
 function map2dZoomAt(px,py,f){
   var ns=Math.max(MAP2D.fitScale*.8,Math.min(MAP2D.fitScale*6.5,MAP2D.scale*f));

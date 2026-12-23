@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="防疫最前線">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>window.APP_VERSION="2026.12.23-3";
+<script>window.APP_VERSION="2026.12.23-4";
 /* ===== 錯誤持久記錄：早期攔截（主程式前註冊），存 localStorage 供事後查看/複製 ===== */
 (function(){
 var KEY="pandemic-error-log",MAX=20;
@@ -2227,7 +2227,8 @@ document.addEventListener("touchend",function(e){
 <div class="overlay" id="changelogOverlay" style="z-index:600"><div class="sheet" style="max-width:min(860px,100%);display:flex;flex-direction:column;max-height:100%">
   <h2>📋 版本更新紀錄</h2>
   <div id="changelogList">
-    <h3>2026.12.23-3（目前版本）</h3><ul><li>修正回合結束結算卡住：疫情快報移除後，結算呈現仍呼叫已刪除的函式，感染卡落點即出錯中斷結算；已移除殘留呼叫，並讓結算呈現／動畫錯誤不再阻擋進入下一回合。</li></ul>
+    <h3>2026.12.23-4（目前版本）</h3><ul><li>修正分享知識後手牌區顯示未切回：分享對象手牌超過 7 張棄牌時，手牌區暫時切換為對象手牌，棄牌結束後未還原；現已還原為原檢視對象。</li></ul>
+    <h3>2026.12.23-3</h3><ul><li>修正回合結束結算卡住：疫情快報移除後，結算呈現仍呼叫已刪除的函式，感染卡落點即出錯中斷結算；已移除殘留呼叫，並讓結算呈現／動畫錯誤不再阻擋進入下一回合。</li></ul>
     <h3>2026.12.23-2</h3><ul><li>公告修正為以前的樣式：遊戲資訊區下方紅色公告列，左側喇叭圖示＋跑馬燈文字，即時說明哪些地點即將瘟疫爆發（3 個疫情方塊城市）；新手提醒開啟時顯示、關閉時隱藏，回合開始自動跟隨保留。</li></ul>
     <h3>2026.12.23-1</h3><ul><li>「設定」新手提醒開啟時：自己回合開始地圖自動切換「跟隨」當前玩家，並公告回合資訊（第幾回合、當前玩家、位置與行動數，不阻擋操作）；新手提醒關閉時不啟用。</li></ul>
     <h3>2026.12.22-4</h3><ul><li>覆蓋層圖層一次修完：開場介紹、結算畫面、圖鑑、紀錄、選擇視窗與新聞插播提高至遊戲資訊區之上，上緣不再被遮蔽；新聞插播範圍不變、不遮卡牌區，操作確認框維持最上層。</li></ul>
@@ -5078,11 +5079,16 @@ function enforceHandLimit(){return enforceHandLimitFor(G.current);}
 function enforceHandLimitFor(idx){
   return new Promise(function(res){
     if(G.players[idx].hand.length<=7){res();return;}
-    var prevPhase=G.phase,prevCurrent=G.current,prevDecision=decisionPlayer;
+    var prevPhase=G.phase,prevCurrent=G.current,prevDecision=decisionPlayer,
+      prevViewPlayer=G.viewPlayer;
     G.phase="discard";G.current=idx;decisionPlayer=idx;
     if(!isNet()||idx===NET.myIndex)G.viewPlayer=idx;
     afterDiscard=function(){G.phase=prevPhase==="discard"?"action":prevPhase;
-      G.current=prevCurrent;decisionPlayer=prevDecision;renderAll();res();};
+      G.current=prevCurrent;decisionPlayer=prevDecision;
+      /* 棄牌結束還原手牌區檢視對象，避免停留在分享對象的手牌 */
+      G.viewPlayer=(prevViewPlayer>=0&&prevViewPlayer<G.players.length)?
+        prevViewPlayer:prevCurrent;
+      renderAll();res();};
     renderAll();
     toast("手牌超過 7 張，請棄掉多餘卡片。");});}
 async function endActionPhase(){

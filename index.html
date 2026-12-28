@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="防疫最前線">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>window.APP_VERSION="2026.12.24-1";
+<script>window.APP_VERSION="2026.12.29-1";
 /* ===== 錯誤持久記錄：早期攔截（主程式前註冊），存 localStorage 供事後查看/複製 ===== */
 (function(){
 var KEY="pandemic-error-log",MAX=20;
@@ -2095,7 +2095,7 @@ document.addEventListener("touchend",function(e){
     <div class="setHint" id="setCastHint">自動：停留 2 秒後關閉</div>
 <div class="setRow"><label for="setRookie">🔰 新手提醒</label>
 <label class="switch" for="setRookie" aria-label="新手提醒開關"><input type="checkbox" id="setRookie" checked><span class="track"></span></label></div>
-<div class="setHint" id="setRookieHint">開啟：回合開始切換跟隨，顯示即將爆發公告跑馬燈與操作提示</div>
+<div class="setHint" id="setRookieHint">開啟：單人開局替換為容易操作的角色，回合開始切換跟隨，顯示即將爆發公告跑馬燈與操作提示，行動數歸零提示結束回合</div>
   </div>
   <div id="mainRow">
   <div id="stage">
@@ -2234,7 +2234,8 @@ document.addEventListener("touchend",function(e){
 <div class="overlay" id="changelogOverlay" style="z-index:600"><div class="sheet" style="max-width:min(860px,100%);display:flex;flex-direction:column;max-height:100%">
   <h2>📋 版本更新紀錄</h2>
   <div id="changelogList">
-    <h3>2026.12.24-1（目前版本）</h3><ul><li>工作手札「可操作」改以剩餘行動判定：最低移動成本（駕車／直飛／包機／穿梭／專機）＋目的成本 ≤ 剩餘行動才列可操作，棄卡會破壞交卡／湊解藥的方式排除；醫護全列可達熱區、已研發色自動清零成本 0、送卡同城可操作；科學家／研究員／營運／調度／檢疫補齊飛行、分享資格、可達性與次佳站位；應變計畫員新增「先打再回收」操作鏈。長期準則維持資訊。</li></ul>
+    <h3>2026.12.29-1（目前版本）</h3><ul><li>新手提示開啟時，單人模式進入遊戲、第一回合行動前，提示較少的角色（科學家、檢疫專家、應變計畫員）會在跳出訊息說明後，替換為容易操作的角色（醫護人員、研究員、營運專家、調度員，不重複；4 角色整隊換成該四位，1 角色換成手札當下有可操作項目者）。連線模式不替換，已行動過才開啟新手提示也不替換。</li><li>新手提示開啟時，行動數歸零會提示結束本回合。</li></ul>
+    <h3>2026.12.24-1</h3><ul><li>工作手札「可操作」改以剩餘行動判定：最低移動成本（駕車／直飛／包機／穿梭／專機）＋目的成本 ≤ 剩餘行動才列可操作，棄卡會破壞交卡／湊解藥的方式排除；醫護全列可達熱區、已研發色自動清零成本 0、送卡同城可操作；科學家／研究員／營運／調度／檢疫補齊飛行、分享資格、可達性與次佳站位；應變計畫員新增「先打再回收」操作鏈。長期準則維持資訊。</li></ul>
     <h3>2026.12.23-5</h3><ul><li>地圖模式選單「全景／跟隨／橫屏」移至左側公告下方（公告隱藏時貼左上），避免被右側頭像列與資訊遮蔽；與擴散上限面板不重疊。</li></ul>
     <h3>2026.12.23-4</h3><ul><li>修正分享知識後手牌區顯示未切回：分享對象手牌超過 7 張棄牌時，手牌區暫時切換為對象手牌，棄牌結束後未還原；現已還原為原檢視對象。</li></ul>
     <h3>2026.12.23-3</h3><ul><li>修正回合結束結算卡住：疫情快報移除後，結算呈現仍呼叫已刪除的函式，感染卡落點即出錯中斷結算；已移除殘留呼叫，並讓結算呈現／動畫錯誤不再阻擋進入下一回合。</li></ul>
@@ -3238,7 +3239,7 @@ function resetTransientUI(){
   var tip=$("cityTip");if(tip)tip.style.display="none";
   try{avatarInfoIdx=-1;followPlayerIdx=-1;var ai=$("avatarInfo");if(ai)ai.classList.remove("open");}catch(e){}
   try{if(typeof toggleStationList==="function")toggleStationList(false);}catch(e){}
-  try{closeActionMenu();}catch(e){} try{rookieShownKey="";}catch(e){}
+  try{closeActionMenu();}catch(e){} try{rookieShownKey="";rookieSwapDone=false;rookieActed=false;rookieZeroKey="";}catch(e){}
   var mc=$("map2dConfirm");if(mc){mc.className="";mc.style.display="";mc.innerHTML="";}
   var toastEl=$("toast");if(toastEl)toastEl.classList.remove("show");
   clearTimeout(toastTimer);
@@ -3289,6 +3290,7 @@ async function startGame(netRoles,netNames){
   /* 反轉使第一疊在最上面（尾端先抽） */
   G.playerDeck=G.playerDeck.reverse();
   G.phase="action";G.current=0;G.viewPlayer=isNet()?NET.myIndex:0;G.actions=4;G.turn=1;
+  await rookieMaybeSwapRoles(); /* 新手提示：單人開局行動前替換提示較少角色（連線不替換） */
   closeOverlay("setup");closeOverlay("lobby");closeOverlay("over");
   setTimeout(function(){var h=$("rotateHint");if(h)h.style.display="none";},6000);
   logMsg("遊戲開始："+setupCfg.players+" 位玩家、"+setupCfg.diff+" 張流行病卡。研究站設於亞特蘭大，全員集結。");
@@ -3722,7 +3724,7 @@ function renderAll(){
   var run=function(){if(done)return;done=true;__renderQueued=false;renderAllNow();};
   if(window.requestAnimationFrame)requestAnimationFrame(run);
   setTimeout(run,60);}
-function renderAllNow(){try{renderAnnounce();}catch(e){}renderStatus();renderPlayers();renderHand();renderActions();renderLog();refreshActionMenu();
+function renderAllNow(){try{renderAnnounce();rookieZeroPrompt();}catch(e){}renderStatus();renderPlayers();renderHand();renderActions();renderLog();refreshActionMenu();
   if(typeof renderNotebook==="function"&&$("notebookPanel")&&$("notebookPanel").classList.contains("open")&&
      !$("notebookBody").querySelector(".advConfirm"))renderNotebook();
   drawMap2d();updateMarkers();
@@ -3824,6 +3826,7 @@ if(!SETTINGS.rookie||!G.players.length||G.phase!=="action"||G.over||
 var key=G.turn+":"+G.current;
 if(!force&&rookieShownKey===key)return; /* 每回合只提醒一次，狀態重播不重複跳 */
 rookieShownKey=key;
+h.textContent="📖 打開工作手札，檢視首要工作，決定下一步操作";
 /* 新手提醒開啟：自己回合開始切換地圖跟隨當前玩家，並公告回合資訊（不阻擋操作） */
 try{followPlayerIdx=G.current;setCam("follow");
 if(typeof renderAvatarCol==="function")renderAvatarCol();}catch(e){}
@@ -3834,13 +3837,71 @@ rookieTimer=setTimeout(function(){h.classList.remove("show");},6000);}
 function hideRookieHint(){var h=$("rookieHint");
 if(h)h.classList.remove("show");clearTimeout(rookieTimer);
 try{renderAnnounce();}catch(e){}}
+/* 新手提示角色替換（2026.12.29-1）：單人模式、第一回合行動前，
+   提示較少角色換成容易操作角色（不重複）；連線不替換，
+   已行動過才開新手提示不替換。不做通用保底／閒置提示。 */
+var rookieSwapDone=false,rookieActed=false,rookieZeroKey="";
+var ROOKIE_EASY=["medic","researcher","operations","dispatcher"];
+var ROOKIE_HARD=["scientist","quarantine","planner"];
+function rookieRoleById(id){return ROLES.filter(function(r){return r.id===id;})[0];}
+function rookieHasActionable(){
+  try{return nbItems().some(function(job){
+    return job.some(function(it){return it.kind!=="info";});});}
+  catch(e){return false;}}
+async function rookieMaybeSwapRoles(){
+  if(!SETTINGS.rookie||isNet()||rookieSwapDone||rookieActed)return;
+  if(!G.players.length||G.phase!=="action"||G.turn!==1||
+     G.current!==0||G.actions!==4)return;
+  var hardIdx=G.players.map(function(p,i){return i;})
+    .filter(function(i){return ROOKIE_HARD.indexOf(G.players[i].role.id)>=0;});
+  if(!hardIdx.length){rookieSwapDone=true;return;}
+  var present=G.players.map(function(p){return p.role.id;});
+  var pool=ROOKIE_EASY.filter(function(id){return present.indexOf(id)<0;});
+  if(!pool.length){rookieSwapDone=true;return;}
+  var swaps=[];
+  if(G.players.length===1){
+    /* 1 角色：換成保留名單中手札當下有可操作項目者 */
+    var orig=G.players[0].role,chosen=null;
+    for(var ci=0;ci<pool.length;ci++){
+      G.players[0].role=rookieRoleById(pool[ci]);
+      if(rookieHasActionable()){chosen=pool[ci];break;}}
+    G.players[0].role=orig;
+    swaps.push({idx:0,from:orig.id,to:chosen||pool[0]});}
+  else{
+    hardIdx.forEach(function(idx,k){
+      if(pool[k])swaps.push({idx:idx,from:G.players[idx].role.id,to:pool[k]});});}
+  if(!swaps.length){rookieSwapDone=true;return;}
+  rookieSwapDone=true;
+  var desc=swaps.map(function(sw){
+    return "玩家 "+(sw.idx+1)+"："+rookieRoleById(sw.from).zh+
+      " → "+rookieRoleById(sw.to).zh;}).join("；");
+  await showChoice("🔰 新手提示：角色替換",
+    "以下角色的操作提示較少，先換成容易操作、手札建議較多的角色，方便邊做邊學："+desc+"。",
+    [{label:"知道了，開始遊戲",sub:"替換後角色不重複",value:"ok"}]);
+  swaps.forEach(function(sw){G.players[sw.idx].role=rookieRoleById(sw.to);});
+  logMsg("🔰 新手提示角色替換："+desc+"。");
+  renderAll();}
+/* 行動數歸零提示結束本回合（新手提示開啟時，每回合一次） */
+function rookieZeroPrompt(){
+  if(!SETTINGS.rookie||!G.players.length||G.over||
+     G.phase!=="action"||G.actions>0)return;
+  if(isNet()&&G.current!==NET.myIndex)return;
+  var key=G.turn+":"+G.current;
+  if(rookieZeroKey===key)return;
+  rookieZeroKey=key;
+  var h=$("rookieHint");if(!h)return;
+  h.textContent="✅ 行動數已用完，點此打開工作手札結束本回合";
+  h.classList.add("show");
+  clearTimeout(rookieTimer);
+  rookieTimer=setTimeout(function(){h.classList.remove("show");},6000);}
 $("rookieHint").addEventListener("click",function(){
 hideRookieHint();sfx("card");
 if(!$("notebookPanel").classList.contains("open"))toggleNotebook();});
 $("setRookie").addEventListener("change",function(){
 SETTINGS.rookie=!!this.checked;bgmRefresh();
 try{renderAnnounce();}catch(e){}
-if(!SETTINGS.rookie)hideRookieHint();else showRookieHint(true);});
+if(!SETTINGS.rookie)hideRookieHint();
+else{rookieMaybeSwapRoles();showRookieHint(true);}});
 $("setCastAuto").addEventListener("change",function(){
   SETTINGS.castAuto=!!this.checked;bgmRefresh();
   clearTimeout(castTimer);
@@ -3934,7 +3995,8 @@ function onCityClicked(id,sx,sy){
   sfx("card");}
 /* ================= 行動 ================= */
 function canAct(){return G.phase==="action"&&!G.busy&&!G.over&&G.actions>0;}
-function spendAction(n){G.actions-=(n||1);}
+function spendAction(n){G.actions-=(n||1);rookieActed=true;
+  if(G.actions<=0)setTimeout(function(){try{rookieZeroPrompt();}catch(e){}},350);}
 function discardCard(playerIdx,card){
   var p=G.players[playerIdx],i=p.hand.indexOf(card);
   if(i>=0)p.hand.splice(i,1);
